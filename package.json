@@ -1,0 +1,21 @@
+{
+  "name": "guessit",
+  "version": "1.0.0",
+  "description": "GuessIt – Interactive Number Guessing Game (PRD v1.0)",
+  "main": "src/gameEngine.js",
+  "scripts": {
+    "test": "node --test tests/gameEngine.test.js",
+    "test:py": "python -m unittest tests/test_guessit.py",
+    "start": "python -m http.server 3000",
+    "cli": "python guessit.py"
+  },
+  "keywords": [
+    "game",
+    "guessing-game",
+    "javascript",
+    "python",
+    "educational"
+  ],
+  "author": "Antigravity",
+  "license": "MIT"
+}

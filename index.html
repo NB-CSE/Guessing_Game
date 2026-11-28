@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GuessIt – Interactive Number Guessing Game</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body class="theme-galaxy">
+    <!-- Creative Dynamic Animated Background -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Confetti Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="game-header">
+            <div class="brand">
+                <div class="logo-badge" aria-hidden="true">🎯</div>
+                <div class="title-wrap">
+                    <h1>GuessIt</h1>
+                    <span class="subtitle">Interactive Number Guessing (1 - 100)</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="theme-select-btn" class="icon-btn" aria-label="Toggle Theme" title="Theme: Midnight Galaxy">
+                    <span id="theme-icon">🌌</span>
+                </button>
+                <button id="music-toggle-btn" class="icon-btn" aria-label="Toggle Lo-Fi Music" title="Ambient Music: Off">
+                    <span id="music-icon">💤</span>
+                </button>
+                <button id="sound-toggle-btn" class="icon-btn" aria-label="Toggle Sound Effects" title="Sound FX: On">
+                    <span id="sound-icon">🔊</span>
+                </button>
+                <button id="rules-btn" class="icon-btn" aria-label="How to Play" title="Game Rules">
+                    <span>❓</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Game Mode Tabs -->
+        <nav class="mode-tabs" aria-label="Game Modes">
+            <button class="mode-tab active" data-mode="classic" type="button">
+                🌟 Classic
+            </button>
+            <button class="mode-tab" data-mode="challenge" type="button">
+                ⚡ 7-Tries Challenge
+            </button>
+            <button class="mode-tab" data-mode="blitz" type="button">
+                ⏱️ 45s Blitz
+            </button>
+        </nav>
+
+        <!-- Main Card -->
+        <main class="game-card">
+            <!-- Stats Dashboard -->
+            <section class="stats-row" aria-label="Game Statistics">
+                <div class="stat-pill">
+                    <span class="stat-label">Total Attempts</span>
+                    <span id="attempt-count" class="stat-value" aria-live="polite">0</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-label">Best Score</span>
+                    <span id="best-score" class="stat-value">-</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-label">Win Streak</span>
+                    <span id="win-streak" class="stat-value">0</span>
+                </div>
+            </section>
+
+            <!-- Challenge Mode Lives (Hearts) -->
+            <section id="lives-container" class="lives-container hidden" aria-label="Remaining Lives">
+                <span class="lives-title">Lives Remaining:</span>
+                <div id="lives-row" class="lives-row"></div>
+            </section>
+
+            <!-- Blitz Timer Bar -->
+            <section id="timer-container" class="timer-container hidden" aria-label="Timer Countdown">
+                <div class="timer-header">
+                    <span>Time Left</span>
+                    <span id="timer-value">45s</span>
+                </div>
+                <div class="timer-track">
+                    <div id="timer-bar" class="timer-bar"></div>
+                </div>
+            </section>
+
+            <!-- Dynamic Range Visualizer -->
+            <section class="range-tracker-wrap" aria-label="Current Range Hint Tracker">
+                <div class="range-header">
+                    <span>Target Range Window</span>
+                    <span class="range-badge"><span id="range-min">1</span> – <span id="range-max">100</span></span>
+                </div>
+                <div class="range-track-bar">
+                    <div id="range-fill" class="range-fill"></div>
+                </div>
+            </section>
+
+            <!-- Hot & Cold Thermometer Gauge -->
+            <section id="thermometer-wrap" class="thermometer-wrap" aria-label="Proximity Thermometer">
+                <div class="thermo-header">
+                    <span>Proximity Meter</span>
+                    <span id="thermo-label" class="thermo-label">🔥 Hot (Within 8)</span>
+                </div>
+                <div class="thermo-track">
+                    <div id="thermo-pointer" class="thermo-pointer"></div>
+                </div>
+                <div class="thermo-scale">
+                    <span>❄️ Cold</span>
+                    <span>🌤️ Warm</span>
+                    <span>🔥 Hot</span>
+                    <span>🌋 Boiling!</span>
+                </div>
+            </section>
+
+            <!-- Input & Guess Submission -->
+            <section class="input-section">
+                <div class="input-group">
+                    <input 
+                        type="number" 
+                        id="guess-input" 
+                        class="guess-input" 
+                        placeholder="Enter 1 - 100" 
+                        min="1" 
+                        max="100" 
+                        step="1"
+                        autocomplete="off"
+                        aria-label="Enter your guess between 1 and 100"
+                    />
+                    <button id="guess-btn" class="btn-primary" type="button">
+                        Guess 🚀
+                    </button>
+                </div>
+                <button id="restart-btn" class="btn-secondary" type="button" aria-label="Restart Game">
+                    🔄 Restart Game
+                </button>
+            </section>
+
+            <!-- Real-time Feedback & Hints -->
+            <section id="feedback-box" class="feedback-box idle" role="status" aria-live="polite">
+                <div id="feedback-icon" class="feedback-icon">🎯</div>
+                <div class="feedback-content">
+                    <div id="feedback-title" class="feedback-title">Make your first guess</div>
+                    <div id="feedback-message" class="feedback-message">Enter a number between 1 and 100 to start.</div>
+                </div>
+            </section>
+
+            <!-- Clues / Power-Ups -->
+            <section class="clues-section" aria-label="Clues and Power-Ups">
+                <div class="clues-header">💡 Clue Power-Ups (Click for hints)</div>
+                <div class="clues-btn-row">
+                    <button id="clue-parity-btn" class="clue-btn" type="button">
+                        🔵 Even / Odd
+                    </button>
+                    <button id="clue-sum-btn" class="clue-btn" type="button">
+                        🧮 Digit Sum
+                    </button>
+                    <button id="clue-div-btn" class="clue-btn" type="button">
+                        🔍 Divisible By
+                    </button>
+                </div>
+                <div id="active-clues-list" class="active-clues-list"></div>
+            </section>
+
+            <!-- Interactive 10x10 Number Elimination Matrix -->
+            <section class="matrix-section">
+                <button id="matrix-toggle-btn" class="matrix-toggle-btn" type="button" aria-expanded="true">
+                    <span>🗺️ Interactive Number Matrix (1 - 100)</span>
+                    <span class="matrix-arrow">▲</span>
+                </button>
+                <div id="matrix-wrap" class="matrix-wrap">
+                    <div id="matrix-grid" class="matrix-grid"></div>
+                </div>
+            </section>
+
+            <!-- Guess History Log -->
+            <section id="history-section" class="history-section hidden" aria-label="Previous Guesses">
+                <div class="history-header">
+                    <span>Previous Guesses</span>
+                    <span>Result</span>
+                </div>
+                <ul id="history-list" class="history-list"></ul>
+            </section>
+        </main>
+    </div>
+
+    <!-- Win Modal -->
+    <div id="win-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-win-title">
+        <div class="modal-card">
+            <div class="win-trophy" aria-hidden="true">🏆</div>
+            <h2 id="modal-win-title" class="win-title">Victory!</h2>
+            <p>You cracked the secret code!</p>
+            
+            <!-- Player Rank Badge -->
+            <div class="rank-badge-box">
+                <div id="win-rank-emoji" class="rank-emoji">🧙‍♂️</div>
+                <div class="rank-details">
+                    <div id="win-rank-title" class="rank-title">Master Detective</div>
+                    <span id="win-rank-badge" class="rank-badge">EXPERT</span>
+                    <div id="win-rank-desc" class="rank-desc">Flawless deduction skills!</div>
+                </div>
+            </div>
+
+            <div class="win-stats-grid">
+                <div class="win-stat-box">
+                    <span id="win-secret" class="win-stat-number">-</span>
+                    <span class="win-stat-label">Secret Number</span>
+                </div>
+                <div class="win-stat-box">
+                    <span id="win-attempts" class="win-stat-number">-</span>
+                    <span class="win-stat-label">Total Attempts</span>
+                </div>
+                <div class="win-stat-box">
+                    <span id="win-streak-count" class="win-stat-number">-</span>
+                    <span class="win-stat-label">Win Streak</span>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button id="share-btn" class="btn-secondary" type="button">
+                    📋 Share Score
+                </button>
+                <button id="play-again-btn" class="btn-primary" type="button">
+                    Play Again 🔄
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lost Modal (For Challenge & Blitz modes) -->
+    <div id="lost-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-lost-title">
+        <div class="modal-card">
+            <div style="font-size: 3.5rem;">💔</div>
+            <h2 id="modal-lost-title" class="win-title">Out of Chances!</h2>
+            <p>Don't give up! The secret number was:</p>
+            
+            <div style="background: rgba(11, 15, 25, 0.8); padding: 14px 28px; border-radius: 12px; font-size: 2rem; font-weight: 800; color: #f43f5e;">
+                <span id="lost-secret">-</span>
+            </div>
+
+            <div class="modal-actions">
+                <button id="retry-lost-btn" class="btn-primary" type="button">
+                    Try Again 🔄
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rules Modal -->
+    <div id="rules-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+        <div class="modal-card">
+            <h2 id="rules-title" class="win-title">How to Play GuessIt</h2>
+            <div class="rules-content">
+                <p>Welcome to <strong>GuessIt</strong>! Here is how to play:</p>
+                <ul>
+                    <li>The computer picks a secret random integer between <strong>1 and 100</strong>.</li>
+                    <li>Enter your guess and click <strong>Guess</strong> or hit <strong>Enter</strong>. You can also click candidate numbers directly on the <strong>1-100 Number Matrix</strong>!</li>
+                    <li><strong>Proximity Meter:</strong> Watch the thermometer bar — it shows whether you are <em>Freezing Cold</em>, <em>Warm</em>, <em>Hot</em>, or <em>Boiling!</em></li>
+                    <li><strong>Game Modes:</strong>
+                        <br>• <strong>Classic:</strong> Infinite attempts, play at your own pace.
+                        <br>• <strong>7-Tries Challenge:</strong> Maximum 7 attempts (optimal binary search limit).
+                        <br>• <strong>45s Blitz:</strong> Find the number before the 45-second timer runs out!
+                    </li>
+                    <li><strong>Clues:</strong> Use the clue power-ups (Even/Odd, Digit Sum, Divisibility) to narrow down the secret!</li>
+                    <li><strong>Themes:</strong> Switch between 🌌 Midnight Galaxy, ⚡ Cyberpunk Neon, and 🕹️ Retro Arcade with the theme button in the header.</li>
+                    <li><strong>Ambient Music:</strong> Click the 🎵 icon to enable relaxing procedural lo-fi background synth pads.</li>
+                </ul>
+            </div>
+            <div class="modal-actions">
+                <button id="close-rules-btn" class="btn-primary" type="button">
+                    Got it! 👍
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Share Toast -->
+    <div id="share-toast" class="share-toast">Score copied to clipboard! 📋</div>
+
+    <!-- Application Scripts -->
+    <script src="src/gameEngine.js"></script>
+    <script src="src/bgCanvas.js"></script>
+    <script src="src/audio.js"></script>
+    <script src="src/confetti.js"></script>
+    <script src="src/app.js"></script>
+</body>
+</html>
